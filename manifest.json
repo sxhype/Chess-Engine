@@ -1,0 +1,53 @@
+{
+  "manifest_version": 3,
+  "name": "Chess Engine Pro",
+  "version": "2.0.0",
+  "description": "Analisador profissional para Chess.com com Stockfish 19 WASM local, MultiPV, barra de avaliação, nível de rating e setas SVG.",
+  "permissions": [
+    "offscreen",
+    "storage"
+  ],
+  "background": {
+    "service_worker": "background/background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.chess.com/*",
+        "https://chess.com/*"
+      ],
+      "js": [
+        "content/fen-parser.js",
+        "content/board-detector.js",
+        "content/arrow-renderer.js",
+        "content/observer.js",
+        "ui/settings.js",
+        "ui/panel.js",
+        "content/content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "ui/panel.html",
+        "ui/panel.css",
+        "engine/stockfish/stockfish.js",
+        "engine/stockfish/stockfish.wasm"
+      ],
+      "matches": [
+        "https://www.chess.com/*",
+        "https://chess.com/*"
+      ]
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'; worker-src 'self'"
+  },
+  "icons": {
+    "16": "assets/icons/icon16.png",
+    "48": "assets/icons/icon48.png",
+    "128": "assets/icons/icon128.png"
+  }
+}
