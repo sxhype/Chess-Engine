@@ -32,7 +32,7 @@
     const targetTurn = resolveTurn(originalTurn, sideMode, flipped);
     if (targetTurn !== originalTurn) {
       parts[1] = targetTurn;
-      parts[3] = '-'; // Limpa en passant se o turno foi forçado manualmente
+      parts[3] = '-';
     }
     return parts.join(' ');
   }
