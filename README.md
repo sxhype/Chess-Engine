@@ -7,7 +7,7 @@
 <p>
   <a href="https://developer.chrome.com/docs/extensions/mv3/intro/"><img src="https://img.shields.io/badge/Manifest-V3-22c55e?style=flat-square" alt="Manifest V3" /></a>
   <a href="https://github.com/nmrugg/stockfish.js"><img src="https://img.shields.io/badge/Engine-Stockfish%2019%20WASM-blue?style=flat-square" alt="Stockfish 19 WASM" /></a>
-  <a href="#installation"><img src="https://img.shields.io/badge/Browsers-Chrome%20%7C%20Opera%20GX-orange?style=flat-square" alt="Chrome and Opera GX" /></a>
+  <a href="#installation"><img src="https://img.shields.io/badge/Browser-Opera%20GX%20(Chromium)-orange?style=flat-square" alt="Opera GX and Chromium" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPLv3-lightgrey?style=flat-square" alt="License GPLv3" /></a>
 </p>
 
@@ -33,10 +33,12 @@
 ### Installation
 
 1. Download this repository (click **Code → Download ZIP** or download a release) and extract the folder.
-2. Open `chrome://extensions` in Google Chrome, or `opera://extensions` in Opera GX.
+2. Open `opera://extensions` in Opera GX (or `chrome://extensions` in other Chromium browsers).
 3. Turn on **Developer mode** in the top-right corner.
 4. Click **Load unpacked** and select the extracted folder (where `manifest.json` is located).
 5. Open any game, analysis board, or puzzle on `https://www.chess.com/` and the panel will appear automatically.
+
+> **Compatibility:** Tested on Opera GX. It has not been tested on other browsers (such as Chrome, Edge, or Brave), though it may work on any Chromium-based browser that supports Manifest V3 and the Offscreen API.
 
 ### Automated Tests
 
@@ -64,10 +66,12 @@ O **Chess Engine Pro** é uma extensão Manifest V3 para o Chess.com que roda o 
 ### Como instalar
 
 1. Baixe este repositório (em **Code → Download ZIP** ou na aba **Releases**) e extraia a pasta no seu computador.
-2. Abra `chrome://extensions` no Google Chrome ou `opera://extensions` no Opera GX.
+2. Abra `opera://extensions` no Opera GX (ou `chrome://extensions` em outros navegadores Chromium).
 3. Ative o **Modo do desenvolvedor** no canto superior direito.
 4. Clique em **Carregar sem compactação** e selecione a pasta extraída (onde fica o arquivo `manifest.json`).
 5. Abra qualquer partida, tabuleiro de análise ou problema em `https://www.chess.com/` para o painel aparecer automaticamente.
+
+> **Compatibilidade:** Testado apenas no Opera GX. Não foi testado em outros navegadores (como Chrome, Edge ou Brave), mas talvez funcione normalmente em qualquer navegador baseado em Chromium com suporte a Manifest V3 e à API Offscreen.
 
 ### Testes automatizados
 
