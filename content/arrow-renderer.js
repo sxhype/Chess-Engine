@@ -10,6 +10,7 @@
     onlyBest: false,
     bestColor: '#22c55e',
     altColor: '#f59e0b',
+    moveColors: null,
     opacity: 0.85,
     thickness: 15
   };
@@ -31,9 +32,9 @@
     ].join(';');
 
     const defs = document.createElementNS(SVG_NS, 'defs');
-    ['best', 'alt'].forEach(kind => {
+    for (let i = 0; i < 5; i++) {
       const marker = document.createElementNS(SVG_NS, 'marker');
-      marker.setAttribute('id', `cca-marker-${kind}`);
+      marker.setAttribute('id', `cca-marker-${i}`);
       marker.setAttribute('markerWidth', '4');
       marker.setAttribute('markerHeight', '4');
       marker.setAttribute('refX', '2.4');
@@ -43,10 +44,10 @@
 
       const path = document.createElementNS(SVG_NS, 'path');
       path.setAttribute('d', 'M0,0.4 L3.2,2 L0,3.6 Z');
-      path.setAttribute('id', `cca-marker-path-${kind}`);
+      path.setAttribute('id', `cca-marker-path-${i}`);
       marker.appendChild(path);
       defs.appendChild(marker);
-    });
+    }
     svg.appendChild(defs);
 
     const group = document.createElementNS(SVG_NS, 'g');
@@ -113,30 +114,27 @@
     const svg = ensureSvg();
     syncPosition();
 
-    const bestPath = svg.querySelector('#cca-marker-path-best');
-    const altPath = svg.querySelector('#cca-marker-path-alt');
-    if (bestPath) bestPath.setAttribute('fill', currentStyle.bestColor);
-    if (altPath) altPath.setAttribute('fill', currentStyle.altColor);
-
     const group = svg.querySelector('#cca-arrows-group');
     group.innerHTML = '';
 
     const list = currentStyle.onlyBest ? currentMoves.slice(0, 1) : currentMoves.slice(0, 5);
     const seen = new Set();
-    const uniqueMoves = [];
-    for (const m of list) {
+    const uniqueItems = [];
+    for (let idx = 0; idx < list.length; idx++) {
+      const m = list[idx];
       if (!m || typeof m !== 'string' || m.length < 4) continue;
       const key = m.slice(0, 4);
       if (!seen.has(key)) {
         seen.add(key);
-        uniqueMoves.push(key);
+        const customColor = Array.isArray(currentStyle.moveColors) ? currentStyle.moveColors[idx] : null;
+        uniqueItems.push({ move: key, idx: uniqueItems.length, customColor });
       }
     }
 
-    for (let i = uniqueMoves.length - 1; i >= 0; i--) {
-      const move = uniqueMoves[i];
-      const fromSq = move.slice(0, 2);
-      const toSq = move.slice(2, 4);
+    for (let i = uniqueItems.length - 1; i >= 0; i--) {
+      const item = uniqueItems[i];
+      const fromSq = item.move.slice(0, 2);
+      const toSq = item.move.slice(2, 4);
       if (!/^[a-h][1-8]$/.test(fromSq) || !/^[a-h][1-8]$/.test(toSq)) continue;
 
       const p1 = squareCenter(fromSq, currentFlipped);
@@ -153,12 +151,15 @@
       const x2 = p2.x - ux * 22;
       const y2 = p2.y - uy * 22;
 
-      const isBest = i === 0;
-      const color = isBest ? currentStyle.bestColor : currentStyle.altColor;
+      const isBest = item.idx === 0;
+      const color = item.customColor || (isBest ? currentStyle.bestColor : currentStyle.altColor);
+      const markerPath = svg.querySelector(`#cca-marker-path-${item.idx}`);
+      if (markerPath) markerPath.setAttribute('fill', color);
+
       const baseWidth = Number(currentStyle.thickness) || 15;
       const width = isBest ? baseWidth : Math.max(6, baseWidth * 0.72);
       const baseOpacity = Number(currentStyle.opacity) || 0.85;
-      const opacity = isBest ? baseOpacity : Math.max(0.2, baseOpacity * 0.72);
+      const opacity = isBest ? baseOpacity : Math.max(0.2, baseOpacity * 0.76);
 
       const line = document.createElementNS(SVG_NS, 'line');
       line.setAttribute('x1', x1.toFixed(1));
@@ -169,7 +170,7 @@
       line.setAttribute('stroke-width', String(width));
       line.setAttribute('stroke-linecap', 'round');
       line.setAttribute('stroke-opacity', String(opacity.toFixed(2)));
-      line.setAttribute('marker-end', `url(#cca-marker-${isBest ? 'best' : 'alt'})`);
+      line.setAttribute('marker-end', `url(#cca-marker-${item.idx})`);
       group.appendChild(line);
     }
   }

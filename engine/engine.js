@@ -32,7 +32,7 @@
       } else if (tok === 'score' && i + 2 < tokens.length) {
         const kind = tokens[++i];
         const val = Number(tokens[++i]);
-        const sign = turn === 'b' ? -1 : 1; // Convert to White's perspective
+        const sign = turn === 'b' ? -1 : 1;
         if (kind === 'cp' && !Number.isNaN(val)) {
           info.scoreCp = val * sign;
         } else if (kind === 'mate' && !Number.isNaN(val)) {
@@ -96,7 +96,7 @@
 
         const timeout = setTimeout(() => {
           if (!this.ready) {
-            reject(new Error('Tempo esgotado ao inicializar Stockfish WASM.'));
+            reject(new Error('Stockfish WASM initialization timed out.'));
           }
         }, 15000);
 
@@ -116,7 +116,7 @@
           this.onEvent?.({
             type: 'ERROR',
             session: this.currentSession,
-            error: `Erro no Worker Stockfish: ${err.message || 'falha desconhecida'}`
+            error: `Stockfish Worker error: ${err.message || 'unknown failure'}`
           });
           this.restartWorker();
         };

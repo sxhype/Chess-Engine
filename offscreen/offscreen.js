@@ -28,7 +28,7 @@
           clientKey: activeClientKey,
           type: 'ERROR',
           session: msg.session,
-          error: err?.message || 'Falha ao iniciar análise'
+          error: err?.message || 'Failed to start analysis'
         }).catch(() => {});
       });
       sendResponse({ ok: true });

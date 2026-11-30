@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Chess Engine Pro",
   "version": "2.0.0",
-  "description": "Analisador profissional para Chess.com com Stockfish 19 WASM local, MultiPV, barra de avaliação, nível de rating e setas SVG.",
+  "description": "Chess.com analyzer powered by local Stockfish 19 WASM with MultiPV, evaluation bar, ELO rating control, and SVG arrows.",
   "permissions": [
     "offscreen",
     "storage"

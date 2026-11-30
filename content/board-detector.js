@@ -94,7 +94,7 @@
         const value = el.getAttribute?.(attr);
         if (value && value.trim().split(/\s+/).length >= 4) {
           const result = window.ChessFen.validateFen(value);
-          if (result.ok) return { fen: result.fen, source: `atributo ${attr}` };
+          if (result.ok) return { fen: result.fen, source: `attribute ${attr}` };
         }
       }
     }
@@ -252,7 +252,7 @@
   function detect() {
     const board = findBoard();
     if (!board) {
-      return { ok: false, reason: 'Procurando tabuleiro do Chess.com…' };
+      return { ok: false, reason: 'Searching for Chess.com board...' };
     }
 
     const flipped = isFlipped(board);
@@ -268,7 +268,6 @@
         fen: exact.fen,
         source: exact.source,
         exact: true,
-        limitation: null,
         pieces,
         pieceCount,
         flipped,
@@ -284,12 +283,11 @@
         fen: null,
         source: null,
         exact: false,
-        limitation: null,
         pieces,
         pieceCount,
         flipped,
         turn: 'w',
-        reason: 'Tabuleiro localizado, aguardando peças carregarem…'
+        reason: 'Board found, waiting for pieces...'
       };
     }
 
@@ -310,26 +308,20 @@
         fen: null,
         source: null,
         exact: false,
-        limitation: validated.reason,
         pieces,
         pieceCount,
         flipped,
         turn,
-        reason: `Posição em transição ou inválida: ${validated.reason}`
+        reason: validated.reason
       };
     }
-
-    const limitation = trackedState.hasFullHistory
-      ? null
-      : 'Partida em andamento: roque estimado pela posição atual.';
 
     return {
       ok: true,
       board,
       fen: validated.fen,
-      source: trackedState.hasFullHistory ? 'DOM + histórico completo' : 'DOM do tabuleiro',
+      source: trackedState.hasFullHistory ? 'DOM + move history' : 'Board DOM',
       exact: trackedState.hasFullHistory,
-      limitation,
       pieces,
       pieceCount,
       flipped,

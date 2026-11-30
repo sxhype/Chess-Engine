@@ -1,6 +1,44 @@
 (() => {
   const PRESET_DEPTHS = ['5', '10', '15', '20', '25', '30', '35', '40'];
 
+  function linePerspectiveScore(line, turn) {
+    const sign = turn === 'b' ? -1 : 1;
+    if (typeof line?.scoreMate === 'number' && line.scoreMate !== 0) {
+      const m = line.scoreMate * sign;
+      return m > 0 ? 50000 - Math.abs(m) * 100 : -50000 + Math.abs(m) * 100;
+    }
+    return (line?.scoreCp || 0) * sign;
+  }
+
+  function classifyMoveLines(lines = [], turn = 'w') {
+    if (!lines.length) return [];
+    const scores = lines.map(l => linePerspectiveScore(l, turn));
+    const bestScore = scores[0];
+    const secondScore = scores.length > 1 ? scores[1] : null;
+
+    return lines.map((line, idx) => {
+      const score = scores[idx];
+      const diff = bestScore - score;
+
+      if (idx === 0) {
+        const isMateWin = typeof line.scoreMate === 'number' && (line.scoreMate * (turn === 'b' ? -1 : 1)) > 0;
+        const hugeGap = secondScore !== null && (bestScore - secondScore) >= 200 && bestScore > -50;
+        if (isMateWin || hugeGap) {
+          return { label: 'Brilliant', cls: 'q-brilliant', color: '#06b6d4' };
+        }
+        return { label: 'Best', cls: 'q-best', color: '#22c55e' };
+      }
+
+      if (diff <= 15) {
+        return { label: 'Excellent', cls: 'q-excellent', color: '#38bdf8' };
+      }
+      if (diff <= 80) {
+        return { label: 'Good', cls: 'q-good', color: '#a3e635' };
+      }
+      return { label: 'Inaccuracy', cls: 'q-inaccuracy', color: '#f59e0b' };
+    });
+  }
+
   function formatEval(line) {
     if (!line) return { text: '0.00', isMate: false, barPct: 50 };
     if (typeof line.scoreMate === 'number' && line.scoreMate !== 0) {
@@ -37,6 +75,7 @@
       this.settings = { ...window.ChessEngineSettings.DEFAULT_SETTINGS };
       this.collapsed = false;
       this.inSettings = false;
+      this.currentTurn = 'w';
     }
 
     async mount() {
@@ -115,16 +154,19 @@
         this.updateSetting({ showArrows: !this.settings.showArrows });
       };
 
+      this.$('quality-btn').onclick = () => {
+        this.updateSetting({ classifyMoves: !this.settings.classifyMoves });
+      };
+
       this.$('copy-fen-btn').onclick = async () => {
         const ok = await this.handlers.onCopyFen?.();
         if (ok) {
           const btn = this.$('copy-fen-btn');
-          btn.textContent = 'Copiado!';
-          setTimeout(() => { btn.textContent = 'Copiar FEN'; }, 1200);
+          btn.textContent = 'Copied!';
+          setTimeout(() => { btn.textContent = 'Copy FEN'; }, 1200);
         }
       };
 
-      // Quick depth & mode
       this.$('quick-depth-select').onchange = e => {
         const val = e.target.value;
         const customInput = this.$('quick-depth-custom');
@@ -146,7 +188,6 @@
         this.updateSetting({ mode: e.target.value });
       };
 
-      // Settings view inputs
       this.$('set-mode').onchange = e => this.updateSetting({ mode: e.target.value });
       this.$('set-depth').onchange = e => this.updateSetting({ depth: Math.max(1, Math.min(40, Number(e.target.value) || 15)) });
       this.$('set-movetime').onchange = e => this.updateSetting({ movetime: Math.max(200, Math.min(30000, Number(e.target.value) || 2000)) });
@@ -175,10 +216,10 @@
         this.updateSetting({ thickness: Number(e.target.value) });
       };
 
+      this.$('set-classify').onchange = e => this.updateSetting({ classifyMoves: e.target.checked });
       this.$('set-only-best').onchange = e => this.updateSetting({ onlyBest: e.target.checked });
       this.$('set-auto').onchange = e => this.updateSetting({ autoAnalyze: e.target.checked });
 
-      // Draggable header
       const handle = this.$('drag-handle');
       let dragging = false, startX = 0, startY = 0, startLeft = 0, startTop = 0;
 
@@ -233,9 +274,12 @@
 
       this.$('quick-mode-select').value = s.mode;
       this.$('auto-btn').classList.toggle('active', s.autoAnalyze);
-      this.$('auto-btn').textContent = `Auto: ${s.autoAnalyze ? 'ON' : 'OFF'}`;
+      this.$('auto-btn').textContent = `Auto-Analysis: ${s.autoAnalyze ? 'ON' : 'OFF'}`;
       this.$('arrows-btn').classList.toggle('active', s.showArrows);
-      this.$('arrows-btn').textContent = `Setas: ${s.showArrows ? 'ON' : 'OFF'}`;
+      this.$('arrows-btn').textContent = `Arrows: ${s.showArrows ? 'ON' : 'OFF'}`;
+      this.$('quality-btn').classList.toggle('active', s.classifyMoves);
+      this.$('quality-btn').textContent = `Tags: ${s.classifyMoves ? 'ON' : 'OFF'}`;
+      this.$('quality-note')?.classList.toggle('hidden', !s.classifyMoves);
 
       this.$('set-mode').value = s.mode;
       this.$('set-depth').value = s.depth;
@@ -250,6 +294,7 @@
       this.$('val-opacity').textContent = String(s.opacity);
       this.$('set-thickness').value = String(s.thickness);
       this.$('val-thickness').textContent = String(s.thickness);
+      this.$('set-classify').checked = Boolean(s.classifyMoves);
       this.$('set-only-best').checked = Boolean(s.onlyBest);
       this.$('set-auto').checked = Boolean(s.autoAnalyze);
     }
@@ -261,23 +306,13 @@
       dot.className = 'dot' + (tone && tone !== 'idle' ? ` ${tone}` : '');
     }
 
-    setLimitation(text) {
-      if (!this.shadow) return;
-      const el = this.$('limitation-text');
-      if (text) {
-        el.textContent = text;
-        el.classList.remove('hidden');
-      } else {
-        el.classList.add('hidden');
-      }
-    }
-
     setTurn(turn) {
+      this.currentTurn = turn || 'w';
       if (!this.shadow) return;
-      this.$('turn-badge').textContent = turn === 'w' ? 'Brancas' : (turn === 'b' ? 'Pretas' : '—');
+      this.$('turn-badge').textContent = turn === 'w' ? 'White' : (turn === 'b' ? 'Black' : '-');
     }
 
-    updateAnalysis(lines = []) {
+    updateAnalysis(lines = [], turn = this.currentTurn) {
       if (!this.shadow) return;
       const list = this.$('lines-list');
       list.innerHTML = '';
@@ -286,7 +321,7 @@
         this.$('eval-score').textContent = '0.00';
         this.$('eval-score').classList.remove('mate');
         this.$('eval-bar-white').style.height = '50%';
-        this.$('best-move-pill').textContent = '—';
+        this.$('best-move-pill').textContent = '-';
         this.$('tel-depth').textContent = '0/0';
         this.$('tel-time').textContent = '0.0s';
         this.$('tel-nodes').textContent = '0';
@@ -300,31 +335,45 @@
       scoreEl.textContent = ev.text;
       scoreEl.classList.toggle('mate', ev.isMate);
       this.$('eval-bar-white').style.height = `${ev.barPct}%`;
-      this.$('best-move-pill').textContent = best.pv?.[0] || '—';
+      this.$('best-move-pill').textContent = best.pv?.[0] || '-';
 
       this.$('tel-depth').textContent = `${best.depth || 0}/${best.seldepth || best.depth || 0}`;
       this.$('tel-time').textContent = `${((best.time || 0) / 1000).toFixed(1)}s`;
       this.$('tel-nodes').textContent = formatCompactNumber(best.nodes || 0);
       this.$('tel-nps').textContent = formatCompactNumber(best.nps || 0);
 
-      lines.slice(0, this.settings.multiPv).forEach(line => {
+      const classifications = this.settings.classifyMoves ? classifyMoveLines(lines, turn) : [];
+
+      lines.slice(0, this.settings.multiPv).forEach((line, idx) => {
         const item = document.createElement('div');
-        item.className = `line-item pv-${line.multipv}`;
+        item.className = 'line-item';
+
+        const q = classifications[idx];
+        item.style.borderLeftColor = q ? q.color : (idx === 0 ? this.settings.bestColor : this.settings.altColor);
 
         const lineEv = formatEval(line);
         const evalSpan = document.createElement('span');
         evalSpan.className = 'line-eval';
         evalSpan.textContent = lineEv.text;
 
+        item.appendChild(evalSpan);
+
+        if (q) {
+          const qSpan = document.createElement('span');
+          qSpan.className = `line-quality ${q.cls}`;
+          qSpan.textContent = q.label;
+          item.appendChild(qSpan);
+        }
+
         const pvSpan = document.createElement('span');
         pvSpan.className = 'line-pv';
-        pvSpan.textContent = (line.pv || []).slice(0, 6).join(' ');
+        pvSpan.textContent = (line.pv || []).slice(0, 5).join(' ');
 
         const dSpan = document.createElement('span');
         dSpan.className = 'line-depth';
         dSpan.textContent = `d${line.depth || 0}`;
 
-        item.append(evalSpan, pvSpan, dSpan);
+        item.append(pvSpan, dSpan);
         list.appendChild(item);
       });
     }
@@ -338,5 +387,6 @@
     }
   }
 
+  window.ChessClassifyMoves = classifyMoveLines;
   window.ChessPanelUI = ChessPanelUI;
 })();

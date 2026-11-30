@@ -1,50 +1,49 @@
-<button class="fab-toggle hidden" id="fab-toggle" title="Abrir Chess Engine">♞ Engine</button>
+<button class="fab-toggle hidden" id="fab-toggle" title="Open Chess Engine">♞ Engine</button>
 
 <section class="panel" id="panel">
   <header class="header" id="drag-handle">
     <div class="title-wrap">
       <span class="dot" id="dot"></span>
       <span class="title">Chess Engine</span>
-      <span class="badge" id="turn-badge">—</span>
+      <span class="badge" id="turn-badge">-</span>
     </div>
     <div class="header-actions">
-      <button class="icon-btn" id="settings-btn" title="Configurações">⚙</button>
-      <button class="icon-btn" id="minimize-btn" title="Minimizar">−</button>
-      <button class="icon-btn" id="close-btn" title="Fechar painel">✕</button>
+      <button class="icon-btn" id="settings-btn" title="Settings">⚙</button>
+      <button class="icon-btn" id="minimize-btn" title="Minimize">−</button>
+      <button class="icon-btn" id="close-btn" title="Close panel">✕</button>
     </div>
   </header>
 
   <div class="body" id="body">
     <div class="status-bar">
-      <span id="status-text">Procurando tabuleiro do Chess.com…</span>
+      <span id="status-text">Searching for Chess.com board...</span>
     </div>
-    <div class="limitation-bar hidden" id="limitation-text"></div>
 
-    <!-- Main Analysis View -->
     <div class="view" id="main-view">
       <div class="eval-layout">
-        <div class="eval-bar-wrap" title="Vantagem (Brancas em baixo / Pretas em cima)">
+        <div class="eval-bar-wrap" title="Evaluation (White bottom / Black top)">
           <div class="eval-bar-white" id="eval-bar-white" style="height: 50%;"></div>
         </div>
 
         <div class="eval-summary">
           <div class="eval-top">
             <span class="eval-score" id="eval-score">0.00</span>
-            <span class="best-move-pill" id="best-move-pill">—</span>
+            <span class="best-move-pill" id="best-move-pill">-</span>
           </div>
           <div class="telemetry-grid">
-            <div><span>Depth:</span> <strong id="tel-depth">0/0</strong></div>
-            <div><span>Tempo:</span> <strong id="tel-time">0.0s</strong></div>
-            <div><span>Nodes:</span> <strong id="tel-nodes">0</strong></div>
-            <div><span>NPS:</span> <strong id="tel-nps">0</strong></div>
+            <div><span>Depth</span><strong id="tel-depth">0/0</strong></div>
+            <div><span>Time</span><strong id="tel-time">0.0s</strong></div>
+            <div><span>Nodes</span><strong id="tel-nodes">0</strong></div>
+            <div><span>NPS</span><strong id="tel-nps">0</strong></div>
           </div>
         </div>
       </div>
 
       <div class="lines-list" id="lines-list"></div>
+      <div class="quality-note hidden" id="quality-note">Arrow colors only (inaccurate). Top line is always Best.</div>
 
-      <div class="quick-depth">
-        <label for="quick-depth-select">Depth:</label>
+      <div class="quick-row">
+        <label for="quick-depth-select">Depth</label>
         <select id="quick-depth-select">
           <option value="5">5</option>
           <option value="10">10</option>
@@ -54,57 +53,57 @@
           <option value="30">30</option>
           <option value="35">35</option>
           <option value="40">40</option>
-          <option value="custom">Custom…</option>
+          <option value="custom">Custom...</option>
         </select>
         <input type="number" id="quick-depth-custom" class="hidden" min="1" max="40" value="15" />
-        <select id="quick-mode-select" title="Modo de busca">
+        <select id="quick-mode-select" title="Search mode">
           <option value="depth">Depth</option>
-          <option value="movetime">Tempo</option>
-          <option value="infinite">Contínua</option>
+          <option value="movetime">Time</option>
+          <option value="infinite">Infinite</option>
         </select>
       </div>
 
       <div class="controls-grid">
-        <button class="btn btn-primary" id="start-btn">Start Analysis</button>
-        <button class="btn btn-danger" id="stop-btn">Stop Analysis</button>
-        <button class="btn toggle active" id="auto-btn">Auto: ON</button>
-        <button class="btn toggle active" id="arrows-btn">Setas: ON</button>
-        <button class="btn" id="clear-arrows-btn">Limpar Setas</button>
-        <button class="btn" id="copy-fen-btn">Copiar FEN</button>
+        <button class="btn btn-primary" id="start-btn">Start</button>
+        <button class="btn btn-danger" id="stop-btn">Stop</button>
+        <button class="btn toggle active" id="auto-btn">Auto-Analysis: ON</button>
+        <button class="btn toggle active" id="arrows-btn">Arrows: ON</button>
+        <button class="btn toggle" id="quality-btn" title="Arrow colors only (inaccurate). Top line is always Best.">Tags: OFF</button>
+        <button class="btn" id="clear-arrows-btn">Clear</button>
+        <button class="btn btn-span-2" id="copy-fen-btn">Copy FEN</button>
       </div>
     </div>
 
-    <!-- Settings View -->
     <div class="view hidden" id="settings-view">
       <div class="settings-scroll">
         <div class="setting-group">
-          <label>Modo de Análise</label>
+          <label>Analysis Mode</label>
           <select id="set-mode">
-            <option value="depth">Por Profundidade (Depth)</option>
-            <option value="movetime">Por Tempo (ms)</option>
-            <option value="infinite">Contínua (Infinite)</option>
+            <option value="depth">By Depth</option>
+            <option value="movetime">By Time (ms)</option>
+            <option value="infinite">Continuous (Infinite)</option>
           </select>
         </div>
 
         <div class="setting-row">
           <div class="setting-group">
-            <label>Depth (1–40)</label>
+            <label>Depth (1-40)</label>
             <input type="number" id="set-depth" min="1" max="40" value="15" />
           </div>
           <div class="setting-group">
-            <label>Tempo (ms)</label>
+            <label>Time (ms)</label>
             <input type="number" id="set-movetime" min="200" max="30000" step="200" value="2000" />
           </div>
         </div>
 
         <div class="setting-row">
           <div class="setting-group">
-            <label>MultiPV (Linhas)</label>
+            <label>MultiPV (Lines)</label>
             <select id="set-multipv">
-              <option value="1">1 linha</option>
-              <option value="2">2 linhas</option>
-              <option value="3" selected>3 linhas</option>
-              <option value="5">5 linhas</option>
+              <option value="1">1 line</option>
+              <option value="2">2 lines</option>
+              <option value="3" selected>3 lines</option>
+              <option value="5">5 lines</option>
             </select>
           </div>
           <div class="setting-group">
@@ -125,9 +124,9 @@
             <input type="number" id="set-threads" min="1" max="4" value="1" />
           </div>
           <div class="setting-group">
-            <label>Nível / Rating</label>
+            <label>Strength / Rating</label>
             <select id="set-rating-preset">
-              <option value="max" selected>Máximo (Sem limite)</option>
+              <option value="max" selected>Max (Unlimited)</option>
               <option value="1350">1350 ELO</option>
               <option value="1600">1600 ELO</option>
               <option value="1800">1800 ELO</option>
@@ -141,39 +140,43 @@
 
         <div class="setting-row">
           <div class="setting-group">
-            <label>Cor Melhor Lance</label>
+            <label>Best Move Color</label>
             <input type="color" id="set-best-color" value="#22c55e" />
           </div>
           <div class="setting-group">
-            <label>Cor Alternativas</label>
+            <label>Alternative Color</label>
             <input type="color" id="set-alt-color" value="#f59e0b" />
           </div>
         </div>
 
         <div class="setting-row">
           <div class="setting-group">
-            <label>Opacidade (<span id="val-opacity">0.85</span>)</label>
+            <label>Opacity (<span id="val-opacity">0.85</span>)</label>
             <input type="range" id="set-opacity" min="0.2" max="1" step="0.05" value="0.85" />
           </div>
           <div class="setting-group">
-            <label>Espessura (<span id="val-thickness">15</span>)</label>
+            <label>Thickness (<span id="val-thickness">15</span>)</label>
             <input type="range" id="set-thickness" min="6" max="22" step="1" value="15" />
           </div>
         </div>
 
         <div class="setting-checks">
           <label class="check-label">
+            <input type="checkbox" id="set-classify" />
+            Arrow color classification (Inaccurate, top line is always Best)
+          </label>
+          <label class="check-label">
             <input type="checkbox" id="set-only-best" />
-            Exibir apenas a melhor jogada nas setas
+            Show only best move arrow
           </label>
           <label class="check-label">
             <input type="checkbox" id="set-auto" checked />
-            Atualização automática ao mover
+            Auto-analyze on move
           </label>
         </div>
       </div>
 
-      <button class="btn btn-primary full-width" id="save-settings-btn">Voltar à Análise</button>
+      <button class="btn btn-primary full-width" id="save-settings-btn">Back to Analysis</button>
     </div>
   </div>
 </section>

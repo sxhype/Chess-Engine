@@ -1,5 +1,3 @@
-// Background Service Worker: manages Offscreen Document & tab Ports
-
 const OFFSCREEN_PATH = 'offscreen/offscreen.html';
 const ports = new Map();
 let creatingOffscreen = null;
@@ -7,7 +5,7 @@ let portCounter = 0;
 
 async function ensureOffscreen() {
   if (typeof chrome.offscreen === 'undefined') {
-    throw new Error('API chrome.offscreen não suportada neste navegador.');
+    throw new Error('chrome.offscreen API is not supported in this browser.');
   }
 
   const contexts = await chrome.runtime.getContexts?.({
@@ -24,7 +22,7 @@ async function ensureOffscreen() {
   creatingOffscreen = chrome.offscreen.createDocument({
     url: OFFSCREEN_PATH,
     reasons: ['WORKERS'],
-    justification: 'Executar o motor Stockfish WebAssembly em Web Worker sem bloqueio de CSP.'
+    justification: 'Run Stockfish WebAssembly inside a Web Worker.'
   });
 
   try {
@@ -39,7 +37,6 @@ async function sendToOffscreen(payload) {
   try {
     return await chrome.runtime.sendMessage({ target: 'offscreen', ...payload });
   } catch (err) {
-    // Retry once if offscreen listener just initialized
     await new Promise(r => setTimeout(r, 80));
     return chrome.runtime.sendMessage({ target: 'offscreen', ...payload });
   }
@@ -59,7 +56,7 @@ chrome.runtime.onConnect.addListener(port => {
           port.postMessage({
             type: 'ERROR',
             session: msg.session || 0,
-            error: err?.message || 'Falha na comunicação com o motor.'
+            error: err?.message || 'Engine communication error.'
           });
         } catch (_) {}
       });

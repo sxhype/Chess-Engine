@@ -1,5 +1,5 @@
 (() => {
-  const STORAGE_KEY = 'chess_engine_pro_settings_v2';
+  const STORAGE_KEY = 'chess_engine_pro_settings_v3';
 
   const DEFAULT_SETTINGS = {
     mode: 'depth',
@@ -13,6 +13,7 @@
     elo: 1500,
     autoAnalyze: true,
     showArrows: true,
+    classifyMoves: false,
     onlyBest: false,
     bestColor: '#22c55e',
     altColor: '#f59e0b',
