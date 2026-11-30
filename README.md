@@ -4,17 +4,21 @@
 
 **Real-time Stockfish 19 WASM analyzer for Chess.com**
 
-[[https://img.shields.io/badge/Manifest-V3-22c55e?style=flat-square]](https://developer.chrome.com/docs/extensions/mv3/intro/)
-[[https://img.shields.io/badge/Engine-Stockfish%2019%20WASM-blue?style=flat-square]](https://github.com/nmrugg/stockfish.js)
-[[https://img.shields.io/badge/Browsers-Chrome%20%7C%20Opera%20GX-orange?style=flat-square]](#installation)
-[[https://img.shields.io/badge/License-GPLv3-lightgrey?style=flat-square]](LICENSE)
+<p>
+  <a href="https://developer.chrome.com/docs/extensions/mv3/intro/"><img src="https://img.shields.io/badge/Manifest-V3-22c55e?style=flat-square" alt="Manifest V3" /></a>
+  <a href="https://github.com/nmrugg/stockfish.js"><img src="https://img.shields.io/badge/Engine-Stockfish%2019%20WASM-blue?style=flat-square" alt="Stockfish 19 WASM" /></a>
+  <a href="#installation"><img src="https://img.shields.io/badge/Browsers-Chrome%20%7C%20Opera%20GX-orange?style=flat-square" alt="Chrome and Opera GX" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPLv3-lightgrey?style=flat-square" alt="License GPLv3" /></a>
+</p>
 
-[English](#english) · [Português (Brasil)](#portugues-brasil)
+<p>
+  <a href="#english">English</a> · <a href="#portugues-brasil">Português (Brasil)</a>
+</p>
 
 </div>
 
 <a id="english"></a>
-## 🇺🇸 English
+## English
 
 **Chess Engine Pro** is a Manifest V3 browser extension for Chess.com that runs **Stockfish 19 (WebAssembly)** locally inside your browser. All calculations happen offline through a Web Worker in an Offscreen Document, avoiding external servers and page CSP restrictions.
 
@@ -45,7 +49,7 @@ The bundled `stockfish.js` and `stockfish.wasm` binaries are licensed under **GP
 > **Note:** This project was built with the assistance of Artificial Intelligence.
 
 <a id="portugues-brasil"></a>
-## 🇧🇷 Português (Brasil)
+## Português (Brasil)
 
 O **Chess Engine Pro** é uma extensão Manifest V3 para o Chess.com que roda o **Stockfish 19 (WebAssembly)** localmente no navegador. Toda a análise acontece offline em um Web Worker dentro de um Offscreen Document, sem depender de servidores externos e sem sofrer bloqueios de CSP da página.
 
@@ -73,4 +77,4 @@ Caso tenha o Node.js instalado, você pode validar o parser de FEN, o interpreta
 
 Os arquivos `stockfish.js` e `stockfish.wasm` incluídos no projeto seguem a licença **GPLv3**, com base em [official-stockfish/Stockfish](https://github.com/official-stockfish/Stockfish) e [nmrugg/stockfish.js](https://github.com/nmrugg/stockfish.js).
 
-> **Aviso:** Este projeto foi desenvolvido com o auxílio de Inteligência Artificial, mas foi testado por humanos.
+> **Aviso:** Este projeto foi desenvolvido com o auxílio de Inteligência Artificial.
